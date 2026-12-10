@@ -1,0 +1,42 @@
+# HW01 - reproducible build and host-side verification
+# Run from inside hello-shared/:   bash commands.txt
+# Host requirements: curl, tar, xz, make, file
+
+# 0. Toolchain setup: Bootlin aarch64 glibc stable 2026.08-1 (GCC 15.3.0)
+TOOLCHAIN_DIR=${TOOLCHAIN_DIR:-$HOME/opt/toolchains}
+mkdir -p "$TOOLCHAIN_DIR"
+curl -fL https://toolchains.bootlin.com/downloads/releases/toolchains/aarch64/tarballs/aarch64--glibc--stable-2026.08-1.tar.xz | tar -xJ -C "$TOOLCHAIN_DIR"
+
+# 1. Select the toolchain
+export CROSS_COMPILE=aarch64-linux-
+export PATH="$TOOLCHAIN_DIR/aarch64--glibc--stable-2026.08-1/bin:$PATH"
+
+# 2. Clean build captured in build.log (snippet from task.md)
+{
+    printf 'CROSS_COMPILE=%s\n' "$CROSS_COMPILE"
+    "${CROSS_COMPILE}gcc" --version &&
+    make clean &&
+    make
+} 2>&1 | tee build.log
+build_status=${PIPESTATUS[0]}
+printf 'Build exit status: %d\n' "$build_status" | tee -a build.log
+
+# 3. Architecture of both artifacts
+rm -f verification.log
+file hello libmessage.so | tee -a verification.log
+
+# 4. Dependencies (NEEDED), soname (SONAME) and runtime search path (RPATH)
+"${CROSS_COMPILE}readelf" -d hello libmessage.so | tee -a verification.log
+
+# 5. Symbols: print_message UND in hello, defined in libmessage.so; puts UND -> libc.so.6
+"${CROSS_COMPILE}readelf" --dyn-syms -W hello libmessage.so | tee -a verification.log
+
+# 6. Program interpreter (runtime dynamic loader)
+"${CROSS_COMPILE}readelf" -l hello | grep interpreter | tee -a verification.log
+
+# ======================================================================
+# OPTIONAL - ARM64 target hardware (NOT run by the automated verifier)
+# ======================================================================
+# scp hello libmessage.so <user>@<target>:~/hello-shared/
+# ssh <user>@<target> 'cd ~/hello-shared && ./hello'
+# Expected output: Hello from a shared library!
