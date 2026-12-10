@@ -1,22 +1,33 @@
-# Toolchain prefix, e.g. CROSS_COMPILE=aarch64-linux-
-CROSS_COMPILE ?=
+CROSS_COMPILE ?= aarch64-linux-
 CC := $(CROSS_COMPILE)gcc
+READELF := $(CROSS_COMPILE)readelf
 
-.PHONY: all clean
+CFLAGS ?= -O2 -g
+WARNINGS := -Wall -Wextra -Wpedantic
 
-all: hello
+TARGET := hello
+LIBRARY := libmessage.so
+OBJECTS := main.o message.o
 
-hello: main.o libmessage.so
-	$(CC) main.o -L. -lmessage -Wl,-rpath,'$$ORIGIN' -o hello
+.PHONY: all clean inspect
 
-libmessage.so: message.o
-	$(CC) -shared message.o -o libmessage.so
+all: $(TARGET) $(LIBRARY)
 
-message.o: message.c message.h
-	$(CC) -Wall -Wextra -fPIC -c message.c -o message.o
+$(TARGET): main.o $(LIBRARY)
+	$(CC) $(LDFLAGS) -o $@ main.o -L. -lmessage -Wl,-rpath,'$$ORIGIN' $(LDLIBS)
+
+$(LIBRARY): message.o
+	$(CC) $(LDFLAGS) -shared -Wl,-soname,$(LIBRARY) -o $@ $^ $(LDLIBS)
 
 main.o: main.c message.h
-	$(CC) -Wall -Wextra -c main.c -o main.o
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) -c -o $@ $<
+
+message.o: message.c message.h
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) -fPIC -c -o $@ $<
+
+inspect: all
+	file $(TARGET) $(LIBRARY)
+	$(READELF) -d $(TARGET)
 
 clean:
-	rm -f hello libmessage.so main.o message.o
+	$(RM) $(TARGET) $(LIBRARY) $(OBJECTS)
