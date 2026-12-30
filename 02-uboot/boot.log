@@ -1,0 +1,40 @@
+
+
+U-Boot 2026.07 (Dec 29 2026 - 18:09:37 -0300)
+
+DRAM:  7.9 GiB
+RPI 4 Model B (0xd03114)
+Core:  178 devices, 18 uclasses, devicetree: board
+MMC:   mmc@7e300000: 0, mmc@7e340000: 1
+Loading Environment from FAT... Card did not respond to voltage select! : -110
+** Bad device specification mmc 0 **
+In:    serial,usbkbd
+Out:   serial,vidconsole
+Err:   serial,vidconsole
+Net:   eth0: ethernet@7d580000
+[?25h
+PCIe BRCM: link up, 5.0 Gbps x1 (SSC)
+starting USB...
+USB DWC2
+USB XHCI 1.00
+Bus usb@7e980000: 1 USB Device(s) found
+Bus xhci_pci: 2 USB Device(s) found
+       scanning usb for storage devices... 0 Storage Device(s) found
+[2KHit any key to stop autoboot: 2[2KHit any key to stop autoboot: 1[2KHit any key to stop autoboot: 0
+U-Boot> 
+U-Boot> version
+U-Boot 2026.07 (Dec 29 2026 - 18:09:37 -0300)
+
+aarch64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+GNU ld (GNU Binutils for Ubuntu) 2.42
+U-Boot> ls mmc 1:1
+   939472   u-boot.bin
+    40888   bcm2711-rpi-4-b.dtb
+  2235008   start4.elf
+     5366   fixup4.dat
+       65   config.txt
+            overlays/
+
+5 file(s), 1 dir(s)
+
+U-Boot> 
